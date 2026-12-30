@@ -33,6 +33,7 @@ function update(f){
   }
 }
 function paint(){if(diagram||v.paused)return
+  if(pending!==null){raf=requestAnimationFrame(paint);return}
   update(Math.floor(v.currentTime*24+.001)+1)
   if(!v.paused)raf=requestAnimationFrame(paint)
 }
@@ -62,9 +63,16 @@ async function toggle(){
   if(diagram)showMap(false)
   if(!v.paused){v.pause();return}
   if(v.ended)v.currentTime=0
-  try {await v.play();$('#big').hidden=true} catch {$('#big').hidden=false}
+  try {await v.play();$('#big').hidden=true} catch (err){if(err.name!=='AbortError'&&!diagram)$('#big').hidden=false}
 }
-v.onloadedmetadata=()=>{if(pending){v.currentTime=(pending-.7)/24;pending=null}}
+v.onloadedmetadata=()=>{
+  if(pending!==null){
+    const f=pending
+    pending=null
+    v.currentTime=(f-.7)/24
+    update(f)
+  }
+}
 v.onplay=()=>{paused();paint()}
 v.onpause=paused
 v.onended=()=>{paused();$('#time').textContent='00:12';$('#big').hidden=false}
@@ -92,18 +100,25 @@ document.addEventListener('keydown',e=>{
 })
 update(1)
 
-// One local copy keeps all 288 frames seekable even on hosts without Range support.
-async function prepare() {
+// Pages supports byte ranges. The MP4 has a front-loaded index so it can start
+// playing before the rest of the file arrives. A basic local server may ignore
+// range requests, so keep a seekable blob there.
+async function prepare(){
   const url=v.dataset.src
-  if (location.hash==='#parts') showMap(true)
-  try {
-    const res=await fetch(url)
-    if (!res.ok) throw Error('Video unavailable')
-    v.src=URL.createObjectURL(await res.blob())
-  } catch { v.src=url }
+  if(location.hash==='#parts')showMap(true)
+  const streaming=location.protocol==='https:'&&location.hostname.endsWith('.github.io')
+  if(streaming||location.protocol==='file:'){
+    v.src=url
+  }else{
+    try{
+      const res=await fetch(url)
+      if(!res.ok)throw Error('Video unavailable')
+      v.src=URL.createObjectURL(await res.blob())
+    }catch{v.src=url}
+  }
   v.load()
   if(!diagram&&pending===null){
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches) $('#big').hidden=false
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)$('#big').hidden=false
     else toggle()
   }
 }

@@ -8,7 +8,7 @@ A 12-second silent product film of an original desktop controller. A ridged dial
 
 ## Inspect the motion
 
-Choose a chapter to pause on its key pose. Use **Show parts** to label the components, then switch back to the film. Space toggles playback and the arrow keys step through the frames when focus is on the page. Playback starts on request. The player, video, stills and fonts can be served together from any static web server.
+Choose a chapter to pause on its key pose. Use **Show parts** to label the components, then switch back to the film. Space toggles playback and the arrow keys step through the frames when focus is on the page. The muted film starts automatically when the browser allows it. With reduced motion enabled or the parts view open, the film waits for you. GitHub Pages serves the film in byte ranges so playback can begin during download. The player, video, stills and fonts can be served together from any static web server.
 
 | Chapter | Start | Pause on | Detail |
 | --- | ---: | ---: | --- |
@@ -42,7 +42,7 @@ This is an independent visualization concept, with Codex assistance for developm
 
 这是一支时长 12 秒的原创桌面旋钮产品短片。橙色旋钮转过 118°，四枚螺钉旋出，上盖、编码器与电路板依次分离。镜头随结构升降，最后回到装配完成的姿态。
 
-- 点击四个章节可暂停到第 24、92、146、208 帧。选择 **Show parts** 可查看六组零件的英文标注。焦点在页面上时，空格控制播放，左右方向键逐帧查看。
+- 点击四个章节可暂停到第 24、92、146、208 帧。选择 **Show parts** 可查看六组零件的英文标注。焦点在页面上时，空格控制播放，左右方向键逐帧查看。线上版本支持边下载边播放。浏览器允许时短片会自动播放，系统设置为减弱动态效果或直接打开零件视图时保持暂停。
 - 在项目根目录运行 `python -m http.server 8080 --bind 127.0.0.1`，用浏览器访问 [本地演示](http://127.0.0.1:8080/)。页面、影片、字体和图片均可在本地使用。
 - 可直接用 Blender 4.5 LTS 打开 `blender/Detent-D01.blend`。场景默认显示第 146 帧，渲染设备设为 CPU。几何、材质、灯光、镜头和关键帧都可编辑。
 - 上方命令依次用于生成画面、合成视频、核验场景、检查随仓库发布的视频。生成脚本在独立后台进程中重置场景，并跳过已有帧。参数改变时请换一个空目录。快速预览可在第一条命令末尾加 `--only 24 92 146 208`。
